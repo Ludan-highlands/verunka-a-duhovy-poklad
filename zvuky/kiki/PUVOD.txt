@@ -1,0 +1,10 @@
+Hlas Kiki – české nápovědy, názvy písmen a výrazy na mostě
+
+Vytvořeno místně pomocí Piper 1.3.0 a hlasového modelu Kasandra (cs_CZ, medium).
+Autor modelu a nahrávek je Ondřej Šimek, Kasandra © 2026 v2.0.
+Zdroj modelu https://huggingface.co/rhasspy/piper-voices/tree/main/cs/cs_CZ/kasandra/medium
+Původní projekt https://huggingface.co/ondrazarici/Cassandra-Kasandra-piper-cz
+Licence zdrojových nahrávek CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+Hra používá nově syntetizované věty s upravenou výslovností, tempem a hlasitostí.
+Při kopírování hry přenes spolu s nahrávkami i tento soubor.
