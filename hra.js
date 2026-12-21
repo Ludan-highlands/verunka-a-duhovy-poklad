@@ -108,8 +108,8 @@ progress.pairsDone??=[]
 const playModes=['letters','parts','training','balloon','train','memory']
 let playMode=progress.memory?'memory':progress.railway?'train':progress.balloons?'balloon':progress.training?'training':progress.byParts?'parts':'letters'
 let memory,training,balloons,railway,byParts,levels,level
-function changeBuilding(next,announce=true){
- if(playMode===next&&levels)return
+function changeBuilding(next,announce=true,target){
+ if(playMode===next&&levels&&!target)return
  playMode=next
  memory=next==='memory'
  training=next==='training'
@@ -125,7 +125,7 @@ function changeBuilding(next,announce=true){
  }
  const [list,key,saved]=training?[trainingLevels(progress.focusLetter),'key',progress.trainingKey]:choices[next]
  levels=list
- level=Math.max(0,levels.findIndex(k=>k[key]===saved))
+ level=Math.max(0,levels.findIndex(k=>k[key]===(target??saved)))
  reset(announce)
 }
 for(const name of playModes)$(name+'Mode').onclick=()=>changeBuilding(name)
@@ -146,6 +146,7 @@ function save(){
  else if(training)progress.trainingKey=config().key
  else if(byParts)progress.practiceWord=config().word
  else progress.id=config().id
+ updateMapButton()
  try{localStorage.setItem(storageKey,JSON.stringify(progress))}catch{}
 }
 let currentClip
@@ -421,15 +422,12 @@ function update(){
   el.classList.toggle('active',i===Math.ceil(stage))
   el.classList.toggle('done',i<stage)
  })
- $('badge').textContent=stage===0?`${l.znak} ${l.nazev} · ${collected.size}/${l.count}`:
-  stage===1?`${byParts?'Kolo '+(level+1)+'/'+levels.length:'🌈 Most'} · ${placed.size}/${l.count}`:stage===1.5?'⭐ Souhvězdí':'✦ Cesta k pokladu'
+ if(stage===0)placeBadge(collected.size+'/'+l.count)
+ else if(stage===1)placeBadge(training?'':placed.size+'/'+l.count)
+ else $('badge').textContent=stage===1.5?'⭐ Souhvězdí':'✦ Cesta k pokladu'
  if($('syllables').hidden)$('count').textContent=stage?`${placed.size} z ${l.count} na místě`:`${collected.size} z ${l.count} v košíku`
  if(railway&&stage===2)$('badge').textContent='✦ Vláček je připraven'
- if(balloons&&stage===1)$('badge').textContent='Kolo '+(level+1)+'/'+levels.length+' · '+placed.size+'/'+l.count
- if(training&&stage===1){
-  $('badge').textContent='Kolo '+(level+1)+'/'+levels.length
-  if(l.lesson==='dopln')$('count').textContent='Vyber jedno ze tří.'
- }
+ if(training&&stage===1&&l.lesson==='dopln')$('count').textContent='Vyber jedno ze tří.'
  for(const b of $('inventory').children){
   const i=Number(b.dataset.index)
   b.disabled=!collected.has(i)
@@ -543,6 +541,7 @@ function finish(){
  if(stage!==2)return
  const l=config()
  stage=3;update()
+ $('mapButton').disabled=true
  $('action').disabled=true
  const still=railway&&matchMedia('(prefers-reduced-motion: reduce)').matches
  if(railway){
@@ -576,7 +575,9 @@ function showPrize(l){
   $('action').textContent='Poklad nalezen!'
   $('win-title').textContent=l.reading
   $('win-message').hidden=true
-  illustrate($('prize'),'·  💎 '+levels.filter(completed).length+' / '+levels.length)
+  storyReward(l.id)
+  $('mapButton').disabled=false
+  illustrate($('prize'),$(playMode+'Mode').textContent+' · '+levels.filter(completed).length+' / '+levels.length)
   $('restart').textContent=level===levels.length-1?'Na začátek':'Další kolo'
   $('again').textContent=playMode==='letters'?'Jiné slovo':'Znovu'
   $('again').hidden=playMode==='letters'&&l.volby.length===1
@@ -789,6 +790,8 @@ function trainingInstructions(l){
 }
 function reset(announce=true){
  silence();clearHint();clearTimeout(walkTimer);walkAnimation?.cancel()
+ storyStart=storyScore().found.size
+ $('mapButton').disabled=false
  delete $('pony').dataset.expression
  delete $('kiki').dataset.expression
  const l=config()
@@ -897,4 +900,5 @@ $('chest').onclick=finish
 $('chest').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();finish()}}
 $('restart').onclick=()=>{level=(level+1)%levels.length;reset()}
 $('again').onclick=reset
+initStory()
 mode();changeBuilding(playMode,false)

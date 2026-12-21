@@ -70,7 +70,7 @@ function turnCard(card,visible){
  }
 }
 function memoryStatus(){
- $('badge').textContent='Kolo '+(level+1)+'/'+levels.length+' · '+pairsFound+'/'+config().pairs.length
+ placeBadge(pairsFound+'/'+config().pairs.length)
  $('action').textContent=stage===2?'Pro poklad':memoryOpen.length===2?'Otočit zpět':'Ukaž kartu'
 }
 function memoryPrompt(message){
