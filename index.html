@@ -2,9 +2,13 @@
 <html lang="cs"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hvězdička a kouzelná slova</title>
 <link rel="stylesheet" href="styl.css"></head><body>
 <header><div class="brand"><div class="mark">🌈</div><div><div class="eyebrow">VERUNČINO DOBRODRUŽSTVÍ</div><h1>Hvězdička a kouzelná slova</h1></div></div>
-<div class="building" role="group" aria-label="Z čeho stavíme most">
+<div class="building" role="group" aria-label="Způsob hraní">
  <button id="lettersMode" aria-pressed="true">Písmena</button>
  <button id="partsMode" aria-pressed="false">Slabiky</button>
+ <button id="trainingMode" aria-pressed="false">Trénink</button>
+ <button id="balloonMode" aria-pressed="false">Balónky</button>
+ <button id="trainMode" aria-pressed="false">Vláček</button>
+ <button id="memoryMode" aria-pressed="false">Pexeso</button>
 </div>
 <button id="mode" class="quiet"></button><button id="sound" class="quiet" aria-pressed="true">♫ Vypnout zvuk</button><button id="expand" class="quiet" aria-label="Celá obrazovka">Celá obrazovka</button></header><div id="notice" role="status" hidden></div>
 <section class="intro"><div id="level-label" class="level-label"></div><div id="journey" class="journey" aria-label="Postup dobrodružstvím"></div><h2 id="instruction">Najdi šest kouzelných kostek</h2><p id="subtitle">Pomoz jednorožci Hvězdičce postavit cestu za pokladem.</p><button id="word" hidden></button><div class="steps"><span class="step active">1 · Sbírej kostky</span><span class="step">2 · Postav duhu</span><span class="step">3 · Najdi poklad</span></div></section>
@@ -32,7 +36,7 @@
   <path d="M-9 31l6 1" stroke="#ffeaff"/>
 </g>
 </defs>
-<g id="scenery"></g><g id="flowers"></g><g id="bridge"></g>
+<g id="scenery"></g><g id="flowers"></g><g id="rails"></g><g id="bridge"></g>
 <!-- Vnější skupinu po mostě posouvá hra. Mimika má vlastní vnitřní vrstvy. -->
 <g id="pony" aria-label="Jednorožec Hvězdička" pointer-events="none">
  <g id="pony-size">
@@ -51,7 +55,7 @@
     <path d="M-60 19Q-54 31-31 31M6 33Q26 32 30 19" fill="url(#fur)" stroke="none"/>
     <path d="M-42 21C-77-1-51-14-42-2C-29-15-12-1-42 21Z" fill="#ff6299" stroke="#f14987" stroke-width="2"/>
     <path d="M-53 2q2-4 5-3" stroke="white" fill="none"/>
-    <g class="pony-head">
+    <g class="pony-head" id="driver">
       <path d="M57-82Q75-116 84-100Q95-77 78-59" fill="#f3e7ff"/>
       <path d="M-5-51C-15-97 65-113 86-73Q91-64 91-50C139-22 98 7 61-1C26 9-5-13-5-51Z" fill="url(#fur)"/>
       <path d="M83-40C114-48 128-7 88-5C53-4 61-35 83-40Z" fill="#ffe1ec" stroke="none"/>
@@ -106,15 +110,19 @@
     <path class="wing" d="M63 56Q75 51 84 60L98 72Q95 77 85 75Q86 82 75 78Q70 83 61 74Q55 67 63 56Z" fill="#3ecbea"/>
     <path d="M34 88q2-10 7-2l4 4m9-2q3-10 7-2l3 4" fill="none" stroke="#984b29" stroke-width="6"/>
   </g>
-</svg>Poradit</button><button id="pattern" hidden></button><div id="magic" aria-hidden="true"></div><div id="tip" hidden></div><div id="collectibles"></div><div class="modal" id="win" hidden><div class="card"><div class="prize" id="prize">🦄 💎 🌈</div><h2 id="win-title">Hurá, Verunko!</h2><p id="win-message">Postavila jsi kouzelný duhový most<br>a našla poklad přátelství.<br><strong>Hvězdička ti děkuje!</strong></p><button class="quiet" id="again">Jiné slovo</button> <button class="action" id="restart">Ještě jedno dobrodružství</button></div></div></div>
+</svg>Poradit</button><button id="pattern" hidden></button><div id="magic" aria-hidden="true"></div><div id="tip" hidden></div><div id="collectibles"></div><div id="memoryBoard" role="group" aria-label="Karty pexesa" hidden></div><div class="modal" id="win" hidden><div class="card"><div class="prize" id="prize">🦄 💎 🌈</div><h2 id="win-title">Hurá, Verunko!</h2><p id="win-message">Postavila jsi kouzelný duhový most<br>a našla poklad přátelství.<br><strong>Hvězdička ti děkuje!</strong></p><button class="quiet" id="again">Jiné slovo</button> <button class="action" id="restart">Ještě jedno dobrodružství</button></div></div></div>
 <div class="tray">
   <div class="tray-label"><strong id="tray-title">Moje kostky</strong><span id="count">Zatím je prázdný. Rozhlédni se!</span></div>
   <div class="inventory" id="inventory"></div>
+  <div id="pairPrompt" hidden></div>
+  <button id="balloonCue" aria-live="polite" hidden></button>
   <div id="syllables" role="group" aria-label="Čtení po slabikách" hidden></div>
   <button class="action" id="action" disabled>Najdi všechny kostky</button>
 </div><div class="hint" aria-live="polite" id="hint">Ťukni na kostku s písmenem.</div></main>
 <script src="kola.js"></script>
 <script src="krajina.js"></script>
 <script src="kouzla.js"></script>
+<script src="vlacek.js"></script>
+<script src="pexeso.js"></script>
 <script src="hra.js"></script>
 </body></html>

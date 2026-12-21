@@ -36,17 +36,17 @@ const kola = [
     ['TYGR','🐅','beh','TYGR VRČÍ.'],
     ['PAPOUŠEK','🦜','let','KIKI MÁVÁ.',['PA','POU','ŠEK']]
   ]},
-  {id:'sad', scena:1, nazev:'Voňavý sad', znak:'🍎', dekor:[[52,222,'🍎'],[265,188,'🍐'],[1080,217,'🍎'],[150,515,'🧺']], skryse:3, volby:[
+  {id:'sad', scena:1, nazev:'Voňavý sad', znak:'🍎', skryse:3, volby:[
     ['MÁM JABLKO','🍎','rust','EVA JÍ.'],
     ['MÁM HRUŠKU','🍐','rust','OVOCE VONÍ.'],
     ['MÁM JAHODU','🍓','rust','JAHODA ZRAJE.']
   ]},
-  {id:'more', scena:2, nazev:'Mořská zátoka', znak:'🐚', dekor:[[75,520,'🐚'],[550,560,'🐬'],[1050,505,'🪸'],[380,190,'⛵']], skryse:3, volby:[
+  {id:'more', scena:2, nazev:'Mořská zátoka', znak:'🐚', skryse:3, volby:[
     ['KRAB LEZE','🦀','beh','KRAB MÁVÁ.'],
     ['ČLUN PLUJE','🛶','voda','VÍTR FOUKÁ.'],
     ['VLNA ROSTE','🌊','voda','MOŘE ŠUMÍ.']
   ]},
-  {id:'motyli', scena:0, nazev:'Motýlí zahrada', znak:'🦋', dekor:[[182,210,'🦋'],[408,245,'🌷'],[1010,181,'🦋'],[850,520,'🌺']], skryse:3, volby:[
+  {id:'motyli', scena:0, nazev:'Motýlí zahrada', znak:'🦋', skryse:3, volby:[
     ['MOTÝL LETÍ','🦋','let','KYTKA KVETE.'],
     ['VČELA BZUČÍ','🐝','let','VČELA LETÍ.'],
     ['KVĚT VONÍ','🌷','rust','RŮŽE KVETE.']
@@ -68,4 +68,44 @@ const cviceni = [
  return {...scene,word,subject,hvezdy:false,skryse:0,
   group:verb?'Věty':parts.length+' slabiky',boundary:verb?parts.length:-1,
   volby:[[word,icon,motion,verb?word+'.':reading,syllables]]}
+})
+
+// Trénink sdílí obrázky a nahrávky se Slabikami. Písmena včetně Á a Ě
+// vybíráme jen ze slov, která mají kompletní nahrávky i rozdělení na slabiky.
+const lessons=[
+ ['vzor','Vzor','Stav podle vzoru'],
+ ['dopln','Doplň','Které písmeno chybí?'],
+ ['sama','Zkus sama','Postav slovo'],
+ ['vety','Věty','Postav větu']
+]
+const practiceLetters=[...new Set(cviceni.filter(k=>k.boundary<0).map(k=>k.word).join(''))].sort((a,b)=>a.localeCompare(b,'cs'))
+function trainingLevels(focus){
+ return lessons.flatMap(([lesson])=>cviceni
+  .filter(k=>(k.boundary>0)===(lesson==='vety'))
+  .filter(k=>lesson!=='dopln'||!focus||k.word.includes(focus))
+  .map(k=>({...k,lesson,key:lesson+'-'+k.word})))
+}
+
+// Po každých dvou kolech přibude jeden balónek.
+const balloonLevels=['DUHA','ŽÁBA','SOVA','JEŽEK','RAKETA','PAPOUŠEK'].map((word,i)=>{
+ const exercise=cviceni.find(k=>k.word===word)
+ return {...exercise,choices:3+Math.floor(i/2)}
+})
+
+// Vlastní kopie pro rozměry vagónků a oddělené ukládání postupu.
+const trainLevels=['ŽÁBA','JEŽEK','RAKETA','PAPOUŠEK','RYBA PLAVE','PAPOUŠEK MÁVÁ']
+ .map(word=>({...cviceni.find(k=>k.word===word)}))
+
+// Každá dvojice má společný obrázek, nahrávku slova a nahrávky slabik.
+const memoryLevels=[
+ ['ŽÁBA','RYBA'],
+ ['SOVA','JEŽEK'],
+ ['DUHA','VODA','SÁNĚ'],
+ ['RAKETA','LUNA','KORUNA'],
+ ['OPICE','SOVA','JEŽEK','RYBA'],
+ ['PAPOUŠEK','RAKETA','ŽÁBA','KORUNA']
+].map(words=>{
+ const pairs=words.map(word=>cviceni.find(k=>k.word===word))
+ const {id,scena,nazev,subject}=pairs[0]
+ return {id,scena,nazev,subject,pairs,reading:'Všechny dvojice jsou spolu!'}
 })
